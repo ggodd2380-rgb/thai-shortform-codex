@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>scene</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{
+  font-family:"Noto Sans Thai","Loma",sans-serif;
+  background:linear-gradient(135deg,#EFE4DB 0%,#EAD9CE 100%);
+  color:#1E1713;position:relative;
+}
+#dots{position:absolute;inset:0;
+  background-image:radial-gradient(#1E1713 1.4px,transparent 1.4px);
+  background-size:46px 46px;opacity:.055}
+#head{position:absolute;left:86px;top:170px;width:756px;
+  font-size:82px;font-weight:700;line-height:1.18;letter-spacing:-.5px}
+#stage{position:absolute;left:86px;top:355px;width:756px;height:700px;
+  display:flex;align-items:center;justify-content:center}
+#label{position:absolute;left:86px;top:1080px;width:756px;
+  font-size:28px;color:#A8897F;letter-spacing:.2px}
+#sub{position:absolute;left:86px;top:1300px;width:756px;
+  font-size:60px;font-weight:700;line-height:1.35;
+  display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}
+#sub .hl{background:#D8683C;color:#fff;border-radius:6px;padding:10px 16px;
+  display:inline-block;transform-origin:center}
+#wm{position:absolute;right:60px;bottom:120px;display:flex;align-items:center;gap:14px;
+  font-size:30px;font-weight:700;color:#1E1713;opacity:.82}
+#wm .dot{width:30px;height:30px;border-radius:9px;background:#D8683C}
+#wmc{position:absolute;left:0;right:0;bottom:56px;text-align:center;
+  font-size:26px;letter-spacing:5px;color:#A8897F;opacity:.5;font-weight:700}
+.card{background:#FBF9F7;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.08);padding:38px}
+.w{width:100%}
+.ttl{font-size:38px;font-weight:700;margin-bottom:24px}
+.row{display:flex;align-items:center;gap:18px;font-size:34px;padding:14px 0;color:#1E1713}
+.num{width:52px;height:52px;border-radius:14px;background:#D8683C;color:#fff;
+  font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%}
+.mini{background:#FBF9F7;border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.08);
+  padding:28px;font-size:30px;font-weight:700;min-height:150px;display:flex;
+  flex-direction:column;justify-content:center;gap:10px}
+.mini span{font-size:24px;font-weight:400;color:#A8897F}
+.vs{display:flex;align-items:stretch;gap:104px;width:100%;position:relative}
+.vs .card{flex:1;padding:28px}
+.vsbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:82px;height:82px;border-radius:50%;background:#D8683C;color:#fff;
+  font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 20px rgba(216,104,60,.35);z-index:2}
+.bad{color:#A8897F}.good{color:#D8683C}
+.vs .ttl{font-size:30px;margin-bottom:16px}
+.vs li{font-size:26px;line-height:1.65;list-style:none}
+.term{background:#1E1713;border-radius:20px;padding:34px;width:100%;
+  font-family:"DejaVu Sans Mono",monospace;font-size:30px;line-height:1.75;
+  box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.term .p{color:#D8683C}.term .c{color:#F3EDE8}.term .o{color:#8FA68B}
+.bar{display:flex;gap:9px;margin-bottom:22px}
+.bar i{width:15px;height:15px;border-radius:50%;background:#4a403a;display:block}
+.code{display:inline-block;background:#1E1713;color:#F3EDE8;border-radius:10px;
+  padding:6px 16px;font-family:"DejaVu Sans Mono",monospace;font-size:30px}
+.big{font-size:92px;font-weight:700;color:#D8683C;line-height:1.1}
+.note{position:absolute;left:0;bottom:-46px;font-size:22px;color:#A8897F}
+.stage-wrap{position:relative;width:100%}
+.pill{display:inline-block;background:#D8683C;color:#fff;border-radius:999px;
+  padding:8px 26px;font-size:28px;font-weight:700;margin-bottom:22px}
+.endlogo{width:150px;height:150px;border-radius:40px;background:#D8683C;
+  display:flex;align-items:center;justify-content:center;margin:0 auto 34px}
+.endlogo b{color:#fff;font-size:76px}
+.center{text-align:center;width:100%}
+.search{background:#FBF9F7;border-radius:999px;box-shadow:0 8px 32px rgba(0,0,0,.08);
+  padding:26px 40px;font-size:38px;color:#A8897F;display:flex;align-items:center;gap:20px;
+  margin-top:30px}
+.search .mag{width:34px;height:34px;border:5px solid #A8897F;border-radius:50%;flex:0 0 auto}
+</style></head><body>
+<div id="dots"></div>
+<div id="head"></div>
+<div id="stage"></div>
+<div id="label"></div>
+<div id="sub"></div>
+<div id="wm"><span class="dot"></span><span>@yourchannel</span></div>
+<div id="wmc">@YOURCHANNEL</div>
+<script>
+const MOCK='<div class="note">ภาพจำลองหน้าจอ วาดประกอบ ไม่ใช่หน้าจอจริง</div>';
+function term(lines){return '<div class="stage-wrap"><div class="term"><div class="bar"><i></i><i></i><i></i></div>'+lines+'</div>'+MOCK+'</div>';}
+
+const BEATS=[
+{s:0,e:6,h:'ให้ AI เขียนโค้ดให้',l:'สิ่งที่จะได้ในคลิปนี้',c:
+ '<div class="grid2"><div class="mini">ติดตั้ง<span>คำสั่งเดียว</span></div>'+
+ '<div class="mini">ล็อกอิน<span>บัญชีที่มีอยู่</span></div>'+
+ '<div class="mini">สั่งงาน<span>เป็นภาษาคน</span></div>'+
+ '<div class="mini">ได้โค้ดจริง<span>พร้อมเทสต์</span></div></div>'},
+
+{s:6,e:12,h:'ไม่ต้องจ่ายเพิ่ม',l:'ยังไม่เฉลย',c:
+ '<div class="card w center"><div class="pill">เครื่องมือนี้ชื่อว่า</div>'+
+ '<div class="big">? ? ? ?</div>'+
+ '<div style="font-size:30px;color:#A8897F;margin-top:22px">ใช้ได้ด้วยบัญชีที่คุณมีอยู่แล้ว</div></div>'},
+
+{s:12,e:20,h:'เขียนได้ทั้งโปรเจกต์',l:'ความสามารถเด่น',c:
+ '<div class="card w"><div class="ttl">สั่งครั้งเดียว ได้ทั้งชุด</div>'+
+ '<div class="row"><span class="num">01</span>แยกไฟล์ตามหน้าที่</div>'+
+ '<div class="row"><span class="num">02</span>เขียนเทสต์ให้ด้วย</div>'+
+ '<div class="row"><span class="num">03</span>ต่อยอดงานเดิมได้</div></div>'},
+
+{s:20,e:30,h:'รันเทสต์เองได้',l:'ความสามารถเด่น',c:
+ term('<div class="p">$ <span class="c">python3 -m pytest -q</span></div>'+
+ '<div class="o">..................</div>'+
+ '<div class="o">18 passed in 0.14s</div>')},
+
+{s:30,e:48,h:'ต่างจากเดิมยังไง',l:'เทียบให้เห็นภาพ',c:
+ '<div class="vs"><div class="card"><div class="ttl bad">✗ แบบเดิม</div>'+
+ '<li>ถามทีละคำถาม</li><li>ก๊อปวางเอง</li><li>รันเทสต์เอง</li></div>'+
+ '<div class="vsbadge">VS</div>'+
+ '<div class="card"><div class="ttl good">✓ แบบใหม่</div>'+
+ '<li>บอกเป้าหมาย</li><li>มันเขียนไฟล์เอง</li><li>มันรันเทสต์เอง</li></div></div>'},
+
+{s:48,e:58,h:'ขั้นที่ 1 · ติดตั้ง',l:'ใช้เวลาไม่ถึงสิบวินาที',c:
+ term('<div class="p">$ <span class="c">npm install -g @openai/codex</span></div>'+
+ '<div class="o">added 2 packages in 5s</div>'+
+ '<div class="p">$ <span class="c">codex --version</span></div>'+
+ '<div class="o">codex-cli 0.179.0</div>')},
+
+{s:58,e:68,h:'ขั้นที่ 2 · ล็อกอิน',l:'ไม่ต้องใช้ API key',c:
+ term('<div class="p">$ <span class="c">codex login --device-auth</span></div>'+
+ '<div class="o">เปิดลิงก์แล้วกรอกรหัส</div>'+
+ '<div class="c">XXXX-XXXXX</div>'+
+ '<div class="o">ลงชื่อเข้าใช้แล้ว</div>')},
+
+{s:68,e:80,h:'ขั้นที่ 3 · สั่งงาน',l:'บอกเป็นภาษาคนได้เลย',c:
+ term('<div class="p">$ <span class="c">codex exec "เขียนเครื่องคิดเลข</span></div>'+
+ '<div class="c">&nbsp;&nbsp;พร้อมเทสต์ แล้วรันให้ผ่าน"</div>'+
+ '<div class="o">กำลังเขียนไฟล์...</div>'+
+ '<div class="o">25 passed</div>')},
+
+{s:80,e:94,h:'ผลลัพธ์จริง',l:'จากการทดลองจริงในคลิปนี้',c:
+ '<div class="card w"><div class="ttl">ได้โปรเจกต์ที่ใช้งานได้</div>'+
+ '<div class="row"><span class="num">5</span>ไฟล์ แยกหน้าที่ชัดเจน</div>'+
+ '<div class="row"><span class="num">25</span>เทสต์ ผ่านครบทุกตัว</div>'+
+ '<div class="row"><span class="num">1</span>คำสั่ง จากเริ่มจนจบ</div></div>'},
+
+{s:94,e:108,h:'ราคาเท่าไหร่',l:'ข้อมูลจากหน้าช่วยเหลือ OpenAI',c:
+ '<div class="card w center"><div class="pill">แพ็กเกจฟรี</div>'+
+ '<div class="big">ใช้ได้</div>'+
+ '<div style="font-size:32px;margin-top:24px;line-height:1.6">ไม่ต้องเติมเครดิต API<br>'+
+ '<span style="color:#A8897F;font-size:27px">โควต้าต่อวันต่างกันตามแพ็กเกจ</span></div></div>'},
+
+{s:108,e:126,h:'⚠️ ข้อควรระวัง',l:'บีตนี้สำคัญที่สุด',c:
+ '<div class="vs"><div class="card"><div class="ttl bad">✗ ห้าม</div>'+
+ '<li>เชื่อทันทีที่เทสต์ผ่าน</li><li>ปล่อยขึ้นงานจริงเลย</li><li>ให้แตะโค้ดสำคัญลำพัง</li></div>'+
+ '<div class="vsbadge">!</div>'+
+ '<div class="card"><div class="ttl good">✓ ทำได้</div>'+
+ '<li>อ่านโค้ดที่มันเขียน</li><li>ลองรันเองอีกรอบ</li><li>ใช้กับงานซ้ำ ๆ ก่อน</li></div></div>'},
+
+{s:126,e:144,h:'เหมาะกับใคร',l:'สรุป',c:
+ '<div class="card w"><div class="ttl">ตอบตัวเองสามข้อนี้</div>'+
+ '<div class="row"><span class="num">✓</span>เขียนโค้ดเป็นอยู่แล้ว</div>'+
+ '<div class="row"><span class="num">✓</span>อยากได้ตัวช่วย ไม่ใช่ตัวแทน</div>'+
+ '<div class="row"><span class="num">✓</span>ตรวจงานเองได้</div></div>'},
+
+{s:144,e:150,h:'',l:'',c:
+ '<div class="center"><div class="endlogo"><b>&gt;_</b></div>'+
+ '<div style="font-size:52px;font-weight:700">ลองดูแล้วมาเล่าให้ฟัง</div>'+
+ '<div class="search"><span class="mag"></span>@yourchannel</div></div>'}
+];
+
+const SUBS=[
+[0,2.0,'ใครทำงาน|เขียนโค้ด|บ้าง',1],[2.0,4.0,'มีตัวช่วย|ฟรี',1],[4.0,6,'ที่หลายคน|ยังไม่รู้',1],
+[6,8.5,'เครื่องมือนี้|ชื่อว่า',1],[8.5,12,'ใช้บัญชี|ที่คุณมีอยู่',1],
+[12,14.5,'สั่ง|ครั้งเดียว',1],[14.5,17,'มันสร้าง|หลายไฟล์',1],[17,20,'แยกหน้าที่|ชัดเจน',1],
+[20,22.5,'เขียนเทสต์|เอง',1],[22.5,25,'แล้ว|รันเอง',1],[25,27.5,'เจอบั๊ก|แก้ให้',1],[27.5,30,'ในรอบ|เดียว',1],
+[30,33,'แบบเดิมต้อง|ก๊อปวาง',1],[33,36,'ทีละ|บรรทัด',1],[36,39,'แบบใหม่มัน|ลงมือเอง',1],
+[39,42,'เราแค่|บอกเป้าหมาย',1],[42,45,'แล้ว|ตรวจงาน',1],[45,48,'ต่างกัน|เยอะมาก',1],
+[48,50.5,'ขั้นแรก|ติดตั้ง',1],[50.5,53,'พิมพ์คำสั่ง|เดียว',1],[53,55.5,'รอไม่ถึง|สิบวินาที',1],[55.5,58,'เสร็จ|แล้ว',1],
+[58,60.5,'ขั้นสอง|ล็อกอิน',1],[60.5,63,'ใช้บัญชี|ChatGPT',1],[63,65.5,'ไม่ต้องใช้|API key',1],[65.5,68,'ไม่เสีย|เงินเพิ่ม',1],
+[68,70.5,'ขั้นสาม|สั่งงาน',1],[70.5,73,'บอกสิ่งที่|ต้องการ',1],[73,75.5,'เป็น|ภาษาคน',1],[75.5,78,'ภาษาไทย|ก็ได้',1],[78,80,'แล้ว|รอ',1],
+[80,83,'ได้โปรเจกต์|ใช้งานได้',1],[83,86,'ไม่ใช่แค่|ตัวอย่าง',1],[86,89,'เทสต์ผ่าน|ครบทุกตัว',1],
+[89,92,'ห้าไฟล์|แยกหน้าที่',1],[92,94,'จากคำสั่ง|เดียว',1],
+[94,97,'แล้วราคา|เท่าไหร่',1],[97,100,'แพ็กเกจ|ฟรี',1],[100,103,'ก็|ใช้ได้',1],
+[103,105.5,'ไม่ต้องเติม|เครดิต',1],[105.5,108,'โควต้าต่างกัน|ตามแพ็กเกจ',1],
+[108,111,'แต่|ฟังตรงนี้',1],[111,114,'อย่าเชื่อ|ทันที',1],[114,117,'เทสต์ผ่าน|ไม่เท่ากับ',0],
+[117,120,'โค้ด|ถูกต้อง',1],[120,123,'ในคลิปนี้|เจอบั๊ก',1],[123,126,'ที่เทสต์|มองไม่เห็น',1],
+[126,129,'แล้ว|เหมาะกับใคร',1],[129,132,'คนที่เขียนโค้ด|เป็นอยู่แล้ว',1],
+[132,135,'อยากได้|ตัวช่วย',1],[135,138,'ไม่ใช่|ตัวแทน',1],[138,141,'เพราะคน|ตรวจงาน',1],[141,144,'ยัง|ต้องเป็นเรา',1],
+[144,150,'ลองแล้ว|มาเล่าให้ฟัง',1]
+];
+
+const ease=p=>1-Math.pow(1-p,3);
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let cur=-1;
+const $h=document.getElementById('head'),$s=document.getElementById('stage'),
+      $l=document.getElementById('label'),$u=document.getElementById('sub');
+
+function setTime(t){
+  let bi=0;for(let i=0;i<BEATS.length;i++)if(t>=BEATS[i].s)bi=i;
+  const b=BEATS[bi];
+  if(bi!==cur){cur=bi;$h.textContent=b.h;$s.innerHTML=b.c;$l.textContent=b.l;}
+  const age=t-b.s;
+  const p=ease(cl(age/0.22,0,1));
+  $h.style.opacity=p;$h.style.transform='translateY('+(24*(1-p))+'px)';
+  const p2=ease(cl((age-0.1)/0.22,0,1));
+  $s.style.opacity=p2;$s.style.transform='translateY('+(24*(1-p2))+'px)';
+  const p3=ease(cl((age-0.2)/0.22,0,1));
+  $l.style.opacity=p3*1;
+
+  let su=null;for(const x of SUBS)if(t>=x[0]&&t<x[1])su=x;
+  if(!su){$u.innerHTML='';return;}
+  const parts=su[2].split('|'),hi=su[3];
+  const sp=cl((t-su[0])/0.12,0,1),sc=0.94+0.06*ease(sp);
+  let html='';
+  parts.forEach((w,i)=>{
+    if(i===hi)html+='<span class="hl" style="transform:scale('+sc.toFixed(3)+')">'+w+'</span>';
+    else html+='<span>'+w+'</span>';
+  });
+  $u.innerHTML=html;
+  const up=ease(cl((t-su[0])/0.18,0,1));
+  $u.style.opacity=up;$u.style.transform='translateY('+(14*(1-up))+'px)';
+}
+window.setTime=setTime;setTime(0);
+</script></body></html>
