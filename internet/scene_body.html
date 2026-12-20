@@ -1,0 +1,148 @@
+<body>
+<div id="glow"></div>
+<svg id="floorsvg" width="1080" height="1920" style="position:absolute;left:0;top:0"><g id="fv"></g><g id="fh"></g></svg>
+<div id="ring"></div>
+<div id="tag"><i></i><span id="tagt"></span></div>
+<div id="rule"><div id="rulefill"></div></div>
+<div id="head"></div>
+<div id="stage"></div>
+<div id="label"></div>
+<div id="sub"></div>
+<div id="badge">%WIFI%</div>
+<div id="wm"><span class="dot"></span><span>@chatkan.wangpradi</span></div>
+<div id="wmc">@CHATKAN.WANGPRADI</div>
+<script src="timeline.js"></script>
+<script>
+const WIFI='%WIFI%';
+const ILL='<div class="note">ภาพประกอบ ไม่ใช่หน้าจอจริง</div>';
+// เวลาเผยตัว (วินาทีหลังเริ่มบีต) ใส่ใน data-a
+const R=(a,html,cls,tag)=>'<'+(tag||'div')+' class="rv '+(cls||'')+'" data-a="'+a+'">'+html+'</'+(tag||'div')+'>';
+// เวลาเริ่มของซับลำดับที่ n ภายในบีต (ให้ของบนการ์ดโผล่พร้อมคำพูด)
+function cueAt(bi,n){const s=BEATS[bi].s,e=BEATS[bi+1]?BEATS[bi+1].s:TOTAL;
+  const xs=SUBS.filter(x=>x[0]>=s-0.01&&x[0]<e);return ((xs[n]||xs[xs.length-1])[0]-s).toFixed(2);}
+
+const CARDS={
+phone:b=>'<div class="stage-wrap"><div class="phone"><div class="scr"><div class="clk">07:00</div><div class="dt">วันจันทร์</div>'+
+  R(cueAt(b,3),'<div class="ico">'+WIFI+'</div><div>ไม่มีการเชื่อมต่อ<small>ลองใหม่อีกครั้ง</small></div>','toast')+
+  '</div></div>'+ILL+'</div>',
+offline:b=>'<div class="center"><div class="wbig">'+WIFI+'</div>'+
+  '<div class="big" style="font-size:96px">ออฟไลน์</div></div>',
+apps:b=>'<div class="grid2">'+
+  [['Facebook','เข้าไม่ได้'],['TikTok','เปิดไม่ขึ้น'],['YouTube','หายไป'],['Google','ค้นไม่ได้']].map((x,i)=>
+   R(cueAt(b,i),'<div class="x">✗</div><b>'+x[0]+'</b><span>'+x[1]+'</span>','mini off')).join('')+'</div>',
+world:b=>'<div class="vs"><div class="card"><div class="ttl bad">ตอนแรกคิดว่า</div>'+
+  '<li>เน็ตบ้านล่ม</li><li>เดี๋ยวก็กลับมา</li><li>เป็นแค่เราคนเดียว</li></div>'+
+  '<div class="vsbadge">!</div>'+
+  R(cueAt(b,3),'<div class="ttl good">ความจริงคือ</div><li>ล่มทั้งโลก</li><li>ไม่กลับมาอีก</li><li>ทุกคนเจอเหมือนกัน</li>','card')+'</div>',
+question:b=>'<div class="card w center"><div class="pill">ถ้าอินเทอร์เน็ตหายไปตลอดกาล</div>'+
+  '<div class="big" style="font-size:180px">?</div>'+
+  R(cueAt(b,1),'<div style="font-size:34px;margin-top:10px">โลกจะเกิดอะไรขึ้น</div>')+'</div>',
+comm:b=>'<div class="vs"><div class="card"><div class="ttl good">✓ เคย</div>'+
+  '<li>ส่งข้อความ</li><li>ถึงในไม่กี่วินาที</li><li>คุยได้ทั้งโลก</li></div>'+
+  '<div class="vsbadge">VS</div>'+
+  R(cueAt(b,3),'<div class="ttl bad">✗ ต่อจากนี้</div><li>ติดต่อยากขึ้น</li><li>รอนานขึ้น</li><li>ชีวิตยุ่งยากขึ้น</li>','card')+'</div>',
+oldways:b=>'<div class="card w"><div class="ttl">ช่องทางที่เหลืออยู่</div>'+
+  ['โทรศัพท์','โทรเลข','จดหมาย','เดินทางไปเจอกันเอง'].map((x,i)=>
+   R(i<3?(0.4+i*0.7).toFixed(2):cueAt(b,1),'<span class="num">0'+(i+1)+'</span>'+x,'row')).join('')+'</div>',
+slow:b=>'<div class="card w center"><div class="pill">เคยใช้แค่ปลายนิ้ว</div>'+
+  '<div class="big" style="font-size:96px">ไม่กี่วินาที</div>'+
+  R(cueAt(b,1),'<div class="arrow">↓</div><div class="big" style="font-size:96px">หลายชั่วโมง</div>')+'</div>',
+money:b=>'<div class="card w"><div class="ttl">วันที่ระบบออนไลน์หยุด</div>'+
+  ['จ่ายเงินออนไลน์ไม่ได้','โอนเงินมีปัญหา','ร้านค้าออนไลน์ปิด','ธุรกิจติดต่อลูกค้าไม่ได้'].map((x,i)=>
+   R(cueAt(b,i+2),'<span class="xx">✗</span>'+x,'row')).join('')+'</div>',
+cash:b=>'<div class="vs"><div class="card"><div class="ttl bad">✗ เคย</div>'+
+  '<li>ซื้อขาย 24 ชม.</li><li>สั่งของออนไลน์</li><li>จ่ายผ่านแอป</li></div>'+
+  '<div class="vsbadge">→</div>'+
+  R(cueAt(b,1),'<div class="ttl good">✓ ต่อไป</div><li>ร้านค้าจริง</li><li>เงินสด</li><li>เจอกันตัวต่อตัว</li>','card')+'</div>',
+learn:b=>'<div class="stage-wrap"><div class="card w center"><div class="pill">คนรุ่นใหม่</div>'+
+  '<div style="font-size:36px;font-weight:700;line-height:1.5">อยากรู้ → ค้นหา<br>อยากเรียน → เปิดคลิป</div>'+
+  R(cueAt(b,2),'<div class="search"><span class="mag"></span>ค้นหาไม่ได้</div>')+'</div>'+ILL+'</div>',
+books:b=>'<div class="card w"><div class="ttl">กลับมาสำคัญอีกครั้ง</div>'+
+  [['01','หนังสือ',1],['02','ห้องสมุด',1],['03','คนรอบตัว',2]].map((x,i)=>
+   R((+cueAt(b,x[2])+(i==1?0.7:0)).toFixed(2),'<span class="num">'+x[0]+'</span>'+x[1],'row')).join('')+'</div>',
+tease:b=>'<div class="card w center"><div class="pill">อีกสิ่งที่จะเปลี่ยนไป</div>'+
+  '<div class="big">? ? ? ?</div>'+
+  '<div style="font-size:30px;color:#6B7A70;margin-top:22px">และอาจสำคัญที่สุด</div></div>',
+screen:b=>'<div class="card w"><div class="ttl">เวลาในหนึ่งวันของบางคน</div>'+
+  R(cueAt(b,1),'<div class="lab">อยู่กับหน้าจอ <span>หลายชั่วโมง</span></div><div class="trk"><div class="fil" data-grow="0.86"></div></div>','meter')+
+  R(cueAt(b,2),'<div class="lab">คุยกับคนข้าง ๆ <span>ไม่กี่นาที</span></div><div class="trk"><div class="fil g" data-grow="0.08"></div></div>','meter')+
+  '<div style="font-size:22px;color:#6B7A70;margin-top:14px">แผนภาพประกอบ ไม่ใช่ข้อมูลสถิติ</div></div>',
+people:b=>'<div class="vs"><div class="card"><div class="ttl good">✓ ด้านดี</div>'+
+  '<li>เจอกันมากขึ้น</li><li>เล่นกีฬาด้วยกัน</li><li>เที่ยวด้วยกัน</li><li>คุยไม่ต้องมองจอ</li></div>'+
+  '<div class="vsbadge">VS</div>'+
+  R(cueAt(b,3),'<div class="ttl bad">✗ อีกด้าน</div><li>คนอยู่ไกล</li><li>ติดต่อยากขึ้น</li>','card')+'</div>',
+backup:b=>'<div class="card w"><div class="ttl">ยังมีระบบสำรองของตัวเอง</div>'+
+  [['โรงพยาบาล',1],['ระบบขนส่ง',1],['โครงสร้างพื้นฐานบางอย่าง',2]].map((x,i)=>
+   R((+cueAt(b,x[1])+(i==1?0.8:0)).toFixed(2),'<span class="num">✓</span>'+x[0],'row')).join('')+'</div>',
+forever:b=>'<div class="card w center"><div class="pill">ถ้าหายไปถาวร</div>'+
+  '<div style="font-size:34px;line-height:1.6;margin-bottom:10px">วิถีชีวิตของมนุษย์</div>'+
+  R(cueAt(b,2),'<div class="big">ตลอดกาล</div>')+'</div>',
+final:b=>'<div class="vs"><div class="card"><div class="ttl bad">จำเป็นต่อชีวิต?</div>'+
+  '<li>อาจไม่ใช่</li><li>เราเคยอยู่ได้</li><li>ก่อนมีเน็ต</li></div>'+
+  '<div class="vsbadge">?</div>'+
+  R(cueAt(b,2),'<div class="ttl good">ขาดไม่ได้?</div><li>งาน เงิน เรียน</li><li>ทุกอย่างผูกกับมัน</li><li>แล้วตอนนี้ล่ะ</li>','card')+'</div>',
+end:b=>'<div class="center"><div class="endlogo" style="width:200px;height:200px">'+WIFI.replace('<svg','<svg style="width:130px;height:130px"')+'</div>'+
+  '<div style="font-size:52px;font-weight:700;margin-bottom:10px">คุณอยู่ได้กี่วัน?</div>'+
+  '<div class="daybox"><b id="dayn">0</b><span>วัน</span></div>'+
+  '<div class="search"><span class="mag"></span>@chatkan.wangpradi</div></div>'
+};
+
+const SNAME=['HOOK','COMMUNICATION','MONEY','LEARNING','PEOPLE','THE QUESTION'];
+const ease=p=>1-Math.pow(1-p,3);
+const back=p=>{const c=1.7;p=p-1;return 1+(c+1)*p*p*p+c*p*p;};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let cur=-1,rvs=[],grows=[];
+const $=id=>document.getElementById(id);
+const $h=$('head'),$s=$('stage'),$l=$('label'),$u=$('sub'),$fh=$('fh'),$g=$('glow'),
+      $t=$('tagt'),$r=$('rulefill'),$b=$('badge'),$ring=$('ring');
+const HZ=1240,FD=420;
+{let v='';for(let k=-16;k<=16;k++){
+  v+='<line x1="'+(540+k*150*0.12)+'" y1="'+(HZ+40)+'" x2="'+(540+k*150*1.9)+'" y2="1920" stroke="rgba(28,140,70,.45)" stroke-width="2.5"/>';}
+ $('fv').innerHTML=v;}
+$('floorsvg').style.webkitMaskImage='linear-gradient(180deg,transparent 0%,transparent 66%,#000 80%)';
+function setTime(t){
+  let bi=0;for(let i=0;i<BEATS.length;i++)if(t>=BEATS[i].s)bi=i;
+  const b=BEATS[bi],sec=b.sec;
+  if(bi!==cur){cur=bi;$h.textContent=b.h;$s.innerHTML=CARDS[b.c](bi);$l.innerHTML=b.l?'<span>'+b.l+'</span>':'';
+    $t.textContent=String(sec+1).padStart(2,'0')+' / 06 — '+SNAME[sec];
+    rvs=[...$s.querySelectorAll('.rv')];grows=[...$s.querySelectorAll('[data-grow]')];}
+  const age=t-b.s,bdur=((BEATS[bi+1]?BEATS[bi+1].s:TOTAL)-b.s)||1;
+  $r.style.width=(cl((t-SSTART[sec])/(SSTART[sec+1]-SSTART[sec]),0,1)*100).toFixed(2)+'%';
+  {let h='';const off=(t*0.35)%1;for(let k=0;k<14;k++){const z=k+1-off;const y=HZ+FD/z*0.9;
+    if(y>1920||y<HZ+8)continue;const a=Math.min(1,(y-HZ)/260)*0.6;
+    h+='<line x1="0" x2="1080" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="rgba(28,140,70,'+a.toFixed(2)+')" stroke-width="2.5"/>';}
+   $fh.innerHTML=h;}
+  $g.style.transform='scale('+(1+0.06*Math.sin(t*0.8)).toFixed(3)+')';
+  const bob=Math.sin(t*2.2)*9;
+  $b.style.transform='translateY('+bob.toFixed(1)+'px) rotate('+(Math.sin(t*1.1)*4).toFixed(2)+'deg)';
+  $ring.style.transform='scale('+(1-bob/120).toFixed(3)+')';
+  $ring.style.opacity=(0.75-bob/40).toFixed(2);
+  const kb=1+0.02*ease(cl(age/bdur,0,1));
+  const ph=ease(cl(age/0.25,0,1));
+  $h.style.opacity=ph;$h.style.transform='translateY('+(30*(1-ph))+'px)';
+  const p2=cl((age-0.08)/0.35,0,1);
+  $s.style.opacity=ease(cl(p2*2,0,1));
+  $s.style.transform='translateY('+(Math.sin(t*0.9)*5).toFixed(1)+'px) scale('+(back(p2)*0.12+0.88).toFixed(4)*kb+')';
+  for(const e of rvs){const q=cl((age-(+e.dataset.a))/0.3,0,1);
+    e.style.opacity=ease(q);e.style.transform='translateY('+(24*(1-ease(q))).toFixed(1)+'px) scale('+(0.9+0.1*back(q)).toFixed(3)+')';}
+  for(const e of grows){const host=e.closest('.rv');const a0=host?+host.dataset.a:0;
+    e.style.width=(ease(cl((age-a0-0.2)/0.9,0,1))*(+e.dataset.grow)*100).toFixed(1)+'%';}
+  const dn=$('dayn');if(dn){dn.textContent=String(Math.min(99,Math.floor(cl(age-1,0,99)*2.2)));}
+  const p3=back(cl((age-0.25)/0.3,0,1));
+  $l.style.opacity=cl((age-0.25)/0.15,0,1);$l.style.transform='scale('+(0.7+0.3*p3).toFixed(3)+')';
+  let su=null;for(const x of SUBS)if(t>=x[0]&&t<x[1])su=x;
+  if(!su){$u.innerHTML='';return;}
+  const parts=su[2].split('|'),hi=su[3];
+  const sp=back(cl((t-su[0])/0.2,0,1));
+  let html='';
+  parts.forEach((w,i)=>{
+    if(i===hi)html+='<span class="hl" style="display:inline-block;transform:scale('+(0.8+0.2*sp).toFixed(3)+')">'+w+'</span>';
+    else if(i>hi&&i===parts.length-1&&parts.length>2)html+='<span class="ac">'+w+'</span>';
+    else html+='<span>'+w+'</span>';
+  });
+  $u.innerHTML=html;
+  const up=ease(cl((t-su[0])/0.16,0,1));
+  $u.style.opacity=up;$u.style.transform='translateY('+(18*(1-up))+'px)';
+}
+window.setTime=setTime;window.TOTAL=TOTAL;window.BEATS=BEATS;setTime(0);
+</script></body></html>
