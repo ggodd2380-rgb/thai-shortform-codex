@@ -1,0 +1,170 @@
+<body>
+<div id="glow"></div>
+<svg id="floorsvg" width="1080" height="1920" style="position:absolute;left:0;top:0"><g id="fv"></g><g id="fh"></g></svg>
+<div id="ring"></div>
+<div id="tag"><i></i><span id="tagt"></span></div>
+<div id="rule"><div id="rulefill"></div></div>
+<div id="days"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b></div>
+<div id="head"></div>
+<div id="stage"></div>
+<div id="label"></div>
+<div id="sub"></div>
+<div id="badge">%BOLT%</div>
+<div id="wm"><span class="dot"></span><span>@chatkan.wangpradi</span></div>
+<div id="wmc">@CHATKAN.WANGPRADI</div>
+<script src="timeline.js"></script>
+<script>
+const BOLT='%BOLT%';
+const ILL='<div class="note">ภาพประกอบ ไม่ใช่ภาพจริง</div>';
+const R=(a,html,cls,tag)=>'<'+(tag||'div')+' class="rv '+(cls||'')+'" data-a="'+a+'">'+html+'</'+(tag||'div')+'>';
+const FO=(a,html,cls)=>'<div class="fo '+(cls||'')+'" data-a="'+a+'">'+html+'</div>';
+function cueAt(bi,n){const s=BEATS[bi].s,e=BEATS[bi+1]?BEATS[bi+1].s:TOTAL;
+  const xs=SUBS.filter(x=>x[0]>=s-0.01&&x[0]<e);return ((xs[n]||xs[xs.length-1])[0]-s).toFixed(2);}
+const bdur=bi=>((BEATS[bi+1]?BEATS[bi+1].s:TOTAL)-BEATS[bi].s);
+const add=(x,d)=>(+x+d).toFixed(2);
+const E=e=>'<span class="emo">'+e+'</span>';
+// เมืองกลางคืน: ตึก + หน้าต่าง (สุ่มแบบคงที่)
+function rnd(s){return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+function skyline(lit){const r=rnd(7);let h='';const B=[[20,300],[120,420],[245,250],[330,470],[455,340],[560,520],[690,300],[780,400]];
+  B.forEach(([x,ht])=>{const w=100;h+='<rect x="'+x+'" y="'+(560-ht)+'" width="'+w+'" height="'+ht+'" fill="#0B110D"/>';
+    for(let yy=560-ht+24;yy<540;yy+=44)for(let xx=x+16;xx<x+w-20;xx+=30){
+      if(r()<0.62)h+='<rect x="'+xx+'" y="'+yy+'" width="16" height="22" rx="3" fill="'+(lit?'#FFD966':'#1A241D')+'"/>';}});
+  return '<svg viewBox="0 0 900 560" width="100%" height="100%" style="position:absolute;left:0;top:0">'+h+'</svg>';}
+function stars(n){const r=rnd(3);let h='';for(let i=0;i<n;i++){const x=(r()*96+2).toFixed(1),y=(r()*48+2).toFixed(1),s=(2+r()*5).toFixed(1);
+  h+='<i class="tw" data-ph="'+(r()*6.3).toFixed(2)+'" style="left:'+x+'%;top:'+y+'%;width:'+s+'px;height:'+s+'px"></i>';}return h;}
+
+const CARDS={
+city:b=>'<div class="stage-wrap"><div class="sky">'+skyline(false)+
+  FO(cueAt(b,2),skyline(true),'lay')+
+  R(cueAt(b,4),'<div class="worldtag">🌍 ทั้งโลก</div>','lay2')+
+  '</div>'+ILL+'</div>',
+question:b=>'<div class="card w center"><div class="pill">ถ้าไฟฟ้าดับทั้งโลก</div>'+
+  '<div class="big" style="font-size:150px">7 วัน</div>'+
+  R(cueAt(b,1),'<div class="week">'+[1,2,3,4,5,6,7].map(d=>'<b>'+d+'</b>').join('')+'</div>')+
+  R(cueAt(b,1),'<div style="font-size:32px;margin-top:18px;color:#6B7A70">วันที่ 1 → วันที่ 7 จะเกิดอะไรขึ้น</div>')+'</div>',
+stop:b=>'<div class="card w"><div class="ttl">ชั่วโมงแรกหลังไฟดับ</div>'+
+  [['🛗','ลิฟต์ค้าง',cueAt(b,1)],['🚦','ไฟจราจรดับ',add(cueAt(b,1),0.8)],['🚗','รถติดทั้งเมือง',cueAt(b,2)],['🚆','รถไฟฟ้าหยุดกลางทาง',cueAt(b,3)]].map(x=>
+   R(x[2],'<span class="num">'+E(x[0])+'</span>'+x[1],'row')).join('')+'</div>',
+signal:b=>'<div class="stage-wrap"><div class="phone"><div class="scr">'+
+  '<div class="sbar"><span class="bars sm" data-a0="'+cueAt(b,1)+'" data-a1="'+cueAt(b,3)+'"><i></i><i></i><i></i><i></i></span><span>🔋 78%</span></div>'+
+  '<div class="clk" style="font-size:80px">20:47</div><div class="dt">คืนวันที่ 1</div>'+
+  '<span class="bars lg" data-a0="'+cueAt(b,1)+'" data-a1="'+cueAt(b,3)+'"><i></i><i></i><i></i><i></i></span>'+
+  R(cueAt(b,3),'<div class="ico">📡</div><div>ไม่มีบริการ<small>เสาสัญญาณหมดไฟสำรอง</small></div>','toast')+
+  '</div></div>'+ILL+'</div>',
+night:b=>'<div class="stage-wrap"><div class="sky night">'+
+  R(cueAt(b,1),stars(70),'lay')+skyline(false)+
+  R(cueAt(b,2),'<div class="worldtag">🔇 เงียบสนิท</div>','lay2')+
+  '</div>'+ILL+'</div>',
+fridge:b=>'<div class="card w"><div class="ttl">'+E('🧊')+' เก็บความเย็นได้นานแค่ไหน</div>'+
+  R(cueAt(b,1),'<div class="lab">ตู้เย็นช่องธรรมดา <span>ราว 4 ชม.</span></div><div class="trk"><div class="fil g" data-grow="0.083"></div></div>','meter')+
+  R(cueAt(b,2),'<div class="lab">ช่องแช่แข็ง (ของเต็ม) <span>ราว 48 ชม.</span></div><div class="trk"><div class="fil" data-grow="1"></div></div>','meter')+
+  '<div style="font-size:22px;color:#6B7A70;margin-top:16px">อ้างอิงคำแนะนำ USDA · ต้องไม่เปิดประตูบ่อย</div></div>',
+water:b=>'<div class="card w"><div class="flow">'+
+  [['🏭','โรงผลิตน้ำ'],['⚡','ปั๊มน้ำ'],['🚰','ท่อประปา'],['🏢','บ้านเรา']].map((x,i)=>
+   (i?'<div class="farr">→</div>':'')+'<div class="node'+(i==1?' pump':'')+'"><div class="nb">'+E(x[0])+'</div><span>'+x[1]+'</span>'+
+     (i==1?R(cueAt(b,1),'✗','nx'):'')+'</div>').join('')+'</div>'+
+  R(cueAt(b,2),'<div class="tower">'+[8,7,6,5,4,3,2,1].map((f,k)=>'<div class="fl"><span>ชั้น '+(f*5)+'</span>'+
+     (k<5?FO(add(cueAt(b,2),0.3+k*0.3),'💧','drop'):'<span class="drop">💧</span>')+'</div>').join('')+'</div>','',)+
+  '</div>',
+money:b=>'<div class="grid2">'+
+  [['💳','รูดบัตร','ใช้ไม่ได้',0,1],['🏧','ATM','ไม่จ่ายเงิน',1,1],['📱','สแกนจ่าย','ไม่มีความหมาย',1,1],['💵','เงินสด','ใช้ได้!',2,0]].map((x,i)=>
+   R(add(cueAt(b,x[3]),i==2?0.6:0),'<div class="x'+(x[4]?'':' ok')+'">'+(x[4]?'✗':'✓')+'</div>'+E(x[0])+'<b>'+x[1]+'</b><span>'+x[2]+'</span>','mini off')).join('')+'</div>',
+fuel:b=>'<div class="card w"><div class="ttl">ผลกระทบแบบโดมิโน</div>'+
+  [['⚡','ไฟดับ',0.3],['⛽','หัวจ่ายน้ำมันหยุด',cueAt(b,1)],['🚚','รถขนส่งวิ่งไม่ได้',cueAt(b,2)],['🛒','ของบนชั้นวางหมด',add(cueAt(b,2),1.2)]].map((x,i)=>
+   R(x[2],(i?'<span class="chain">↓</span>':'')+'<span class="num">'+E(x[0])+'</span>'+x[1],'row')).join('')+'</div>',
+hospital:b=>'<div class="stage-wrap"><div class="card w center"><div style="font-size:120px;line-height:1.1">🏥</div>'+
+  '<div class="pill" style="margin-top:14px">เครื่องปั่นไฟสำรอง</div>'+
+  R(cueAt(b,1),'<div class="lab">⛽ น้ำมันที่เหลือ</div><div class="trk"><div class="fil drain" data-a0="'+cueAt(b,1)+'" data-a1="'+bdur(b).toFixed(2)+'" data-f="0.9" data-t="0.15"></div></div>','meter')+
+  R(cueAt(b,2),'<div class="search" style="margin-top:20px">🚚 น้ำมันส่งมาไม่ถึง</div>')+'</div>'+ILL+'</div>',
+heat:b=>'<div class="stage-wrap"><div class="card w center"><div class="big" style="font-size:130px">🌡️ 35°C+</div>'+
+  '<div class="cross3">'+[['🌀','พัดลม'],['❄️','แอร์'],['🧊','น้ำแข็ง']].map((x,i)=>R(add(cueAt(b,1),i*0.6),E(x[0])+'<b>'+x[1]+'</b><i>✗</i>','cx')).join('')+'</div>'+
+  R(cueAt(b,2),'<div class="pill" style="margin:26px 0 0">กลุ่มเสี่ยงที่สุด: 👴 คนแก่ · 👶 เด็กเล็ก</div>')+'</div>'+ILL+'</div>',
+adapt:b=>'<div class="vs"><div class="card"><div class="ttl bad">✗ เคย</div>'+
+  '<li>แชทในแอป</li><li>ดูข่าวในฟีด</li><li>ต่างคนต่างอยู่</li></div>'+
+  '<div class="vsbadge">→</div>'+
+  R(cueAt(b,1),'<div class="ttl good">✓ ตอนนี้</div><li>🤝 แบ่งน้ำ</li><li>🍚 แบ่งอาหาร</li>'+R(cueAt(b,2),'📻 ฟังวิทยุ','','li'),'card')+'</div>',
+restore:b=>'<div class="card w"><div class="ttl">ลำดับการคืนไฟ (ตัวอย่าง)</div>'+
+  [['01','🏥','โรงพยาบาล',cueAt(b,2)],['02','🚰','ระบบน้ำประปา',add(cueAt(b,2),0.7)],['03','📡','การสื่อสาร',add(cueAt(b,2),1.4)],['04','🏠','บ้านเรา… รอต่อ',cueAt(b,3)]].map(x=>
+   R(x[3],'<span class="num">'+x[0]+'</span>'+E(x[1])+' '+x[2],'row')).join('')+
+  '<div style="font-size:22px;color:#6B7A70;margin-top:14px">ลำดับจริงขึ้นกับแผนของแต่ละประเทศ</div></div>',
+hub:b=>'<div class="hub"><div class="grid2">'+
+  [['💧','น้ำ',cueAt(b,2)],['🍚','อาหาร',add(cueAt(b,2),0.5)],['💵','เงิน',add(cueAt(b,2),1.0)],['📱','การสื่อสาร',cueAt(b,3)]].map(x=>
+   R(x[2],E(x[0])+'<b>'+x[1]+'</b><span>ต้องใช้ไฟฟ้า</span>','mini')).join('')+'</div>'+
+  '<div class="hubbolt">'+BOLT.replace('<svg','<svg style="width:70px;height:70px"').replace(/<path d="M16 16l68 68"\/>/,'')+'</div></div>',
+prep:b=>'<div class="card w"><div class="ttl">ชุดรับมือไฟดับ</div>'+
+  [['💧','น้ำดื่ม',cueAt(b,1)],['🔦','ไฟฉาย',add(cueAt(b,1),0.6)],['🔋','พาวเวอร์แบงก์',cueAt(b,2)],['💵','เงินสดติดบ้าน',add(cueAt(b,2),0.6)],['📻','วิทยุใส่ถ่าน',cueAt(b,3)]].map(x=>
+   R(x[2],'<span class="num">✓</span>'+E(x[0])+' '+x[1],'row')).join('')+'</div>',
+end:b=>'<div class="center"><div class="endlogo" style="width:200px;height:200px">'+BOLT.replace('<svg','<svg style="width:130px;height:130px"')+'</div>'+
+  '<div style="font-size:52px;font-weight:700;margin-bottom:10px">บ้านคุณอยู่ได้กี่วัน?</div>'+
+  '<div class="daybox"><b id="dayn">0</b><span>วัน</span></div>'+
+  '<div class="search"><span class="mag"></span>@chatkan.wangpradi</div></div>'
+};
+const SNAME=['HOOK','DAY 1','DAY 2–3','DAY 4–5','DAY 6–7','THE LESSON'];
+const ease=p=>1-Math.pow(1-p,3);
+const back=p=>{const c=1.7;p=p-1;return 1+(c+1)*p*p*p+c*p*p;};
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let cur=-1,rvs=[],grows=[],fos=[],barsE=[],drains=[],tws=[];
+const $=id=>document.getElementById(id);
+const $h=$('head'),$s=$('stage'),$l=$('label'),$u=$('sub'),$fh=$('fh'),$g=$('glow'),
+      $t=$('tagt'),$d=$('days'),$r=$('rulefill'),$b=$('badge'),$ring=$('ring');
+const HZ=1240,FD=420;
+{let v='';for(let k=-16;k<=16;k++){
+  v+='<line x1="'+(540+k*150*0.12)+'" y1="'+(HZ+40)+'" x2="'+(540+k*150*1.9)+'" y2="1920" stroke="rgba(28,140,70,.45)" stroke-width="2.5"/>';}
+ $('fv').innerHTML=v;}
+$('floorsvg').style.webkitMaskImage='linear-gradient(180deg,transparent 0%,transparent 66%,#000 80%)';
+function setTime(t){
+  let bi=0;for(let i=0;i<BEATS.length;i++)if(t>=BEATS[i].s)bi=i;
+  const b=BEATS[bi],sec=b.sec;
+  if(bi!==cur){cur=bi;$h.textContent=b.h;$s.innerHTML=CARDS[b.c](bi);$l.innerHTML=b.l?'<span>'+b.l+'</span>':'';
+    $t.textContent=String(sec+1).padStart(2,'0')+' / 06 — '+SNAME[sec];
+    rvs=[...$s.querySelectorAll('.rv')];grows=[...$s.querySelectorAll('[data-grow]')];
+    fos=[...$s.querySelectorAll('.fo')];barsE=[...$s.querySelectorAll('.bars')];drains=[...$s.querySelectorAll('.drain')];tws=[...$s.querySelectorAll('.tw')];
+    [...$d.children].forEach((c,k)=>{c.className=k+1<b.d?'done':(k+1===b.d?'on':'');});}
+  const age=t-b.s,bdur=((BEATS[bi+1]?BEATS[bi+1].s:TOTAL)-b.s)||1;
+  $r.style.width=(cl((t-SSTART[sec])/(SSTART[sec+1]-SSTART[sec]),0,1)*100).toFixed(2)+'%';
+  {let h='';const off=(t*0.35)%1;for(let k=0;k<14;k++){const z=k+1-off;const y=HZ+FD/z*0.9;
+    if(y>1920||y<HZ+8)continue;const a=Math.min(1,(y-HZ)/260)*0.6;
+    h+='<line x1="0" x2="1080" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="rgba(28,140,70,'+a.toFixed(2)+')" stroke-width="2.5"/>';}
+   $fh.innerHTML=h;}
+  $g.style.transform='scale('+(1+0.06*Math.sin(t*0.8)).toFixed(3)+')';
+  const bob=Math.sin(t*2.2)*9;
+  $b.style.transform='translateY('+bob.toFixed(1)+'px) rotate('+(Math.sin(t*1.1)*4).toFixed(2)+'deg)';
+  $ring.style.transform='scale('+(1-bob/120).toFixed(3)+')';
+  $ring.style.opacity=(0.75-bob/40).toFixed(2);
+  const kb=1+0.02*ease(cl(age/bdur,0,1));
+  const ph=ease(cl(age/0.25,0,1));
+  $h.style.opacity=ph;$h.style.transform='translateY('+(30*(1-ph))+'px)';
+  const p2=cl((age-0.08)/0.35,0,1);
+  $s.style.opacity=ease(cl(p2*2,0,1));
+  $s.style.transform='translateY('+(Math.sin(t*0.9)*5).toFixed(1)+'px) scale('+(back(p2)*0.12+0.88).toFixed(4)*kb+')';
+  for(const e of rvs){const q=cl((age-(+e.dataset.a))/0.3,0,1);
+    e.style.opacity=ease(q);e.style.transform='translateY('+(24*(1-ease(q))).toFixed(1)+'px) scale('+(0.9+0.1*back(q)).toFixed(3)+')';}
+  for(const e of grows){const host=e.closest('.rv');const a0=host?+host.dataset.a:0;
+    e.style.width=(ease(cl((age-a0-0.2)/0.9,0,1))*(+e.dataset.grow)*100).toFixed(1)+'%';}
+  const dn=$('dayn');if(dn){dn.textContent=String(Math.min(7,Math.floor(cl(age-1,0,99)*2.5)));}
+  for(const e of fos){const q=cl((age-(+e.dataset.a))/0.12,0,1);
+    const fl=q>0&&q<1?(Math.sin(age*90)>0?0.2:0.9):1-q;e.style.opacity=fl.toFixed(2);}
+  for(const e of barsE){const p=cl((age-(+e.dataset.a0))/((+e.dataset.a1)-(+e.dataset.a0)),0,1);const n=4-Math.min(4,Math.floor(p*4.2));
+    [...e.children].forEach((c,k)=>c.className=k<n?'lit':'');}
+  for(const e of drains){const p=ease(cl((age-(+e.dataset.a0))/((+e.dataset.a1)-(+e.dataset.a0)),0,1));
+    e.style.width=((+e.dataset.f+(+e.dataset.t-(+e.dataset.f))*p)*100).toFixed(1)+'%';}
+  for(const e of tws){e.style.opacity=(0.55+0.45*Math.sin(t*2.4+(+e.dataset.ph))).toFixed(2);}
+  {const on=b.d>0?1:0;$d.style.opacity=on;}
+  const p3=back(cl((age-0.25)/0.3,0,1));
+  $l.style.opacity=cl((age-0.25)/0.15,0,1);$l.style.transform='scale('+(0.7+0.3*p3).toFixed(3)+')';
+  let su=null;for(const x of SUBS)if(t>=x[0]&&t<x[1])su=x;
+  if(!su){$u.innerHTML='';return;}
+  const parts=su[2].split('|'),hi=su[3];
+  const sp=back(cl((t-su[0])/0.2,0,1));
+  let html='';
+  parts.forEach((w,i)=>{
+    if(i===hi)html+='<span class="hl" style="display:inline-block;transform:scale('+(0.8+0.2*sp).toFixed(3)+')">'+w+'</span>';
+    else if(i>hi&&i===parts.length-1&&parts.length>2)html+='<span class="ac">'+w+'</span>';
+    else html+='<span>'+w+'</span>';
+  });
+  $u.innerHTML=html;
+  const up=ease(cl((t-su[0])/0.16,0,1));
+  $u.style.opacity=up;$u.style.transform='translateY('+(18*(1-up))+'px)';
+}
+window.setTime=setTime;window.TOTAL=TOTAL;window.BEATS=BEATS;setTime(0);
+</script></body></html>
